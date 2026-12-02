@@ -1,80 +1,187 @@
+<div align="center">
+
 # wechat-video-digest
 
-一个面向 AI Agent 的**微信公众号视频与长文深度总结沉淀 Skill**：将微信公众号文章内嵌视频、腾讯视频（`v.qq.com`）、视频号或本地导出的视频/音频/图片文件，以及配套或纯图文公众号长文，转化为高密度的 6 模块 Markdown 深度笔记，自动归档至 `~/Documents/WeChat-Knowledge`（兼容 Obsidian），同步刷新总目录 `INDEX.md` 并清理临时下载媒体。
+**An AI Agent Skill (`SKILL.md`) to summarize, fact-check, and archive WeChat Official Account videos & long articles into an Obsidian-ready Markdown knowledge base · 微信公众号视频与长文深度总结**
 
-## 核心特性
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](./scripts/fetch_wechat.py)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-10B981)](./SKILL.md)
+[![Obsidian](https://img.shields.io/badge/Obsidian-Compatible-7C3AED?logo=obsidian&logoColor=white)](#example-output)
 
-- **多形态内容支持**：支持公众号内嵌视频（`video_with_article` / `video`）、纯图文公众号长文（`article`）、内嵌腾讯视频链接，以及本地保存/录屏的视频、音频与图片（`--file`）。
-- **三层阶梯抓取（合规兜底）**：
-  1. `scripts/fetch_wechat.py` 自动提取正文、配图与公开视频流；长视频自动用 `ffmpeg` 压缩至 720p 并按约 6 分钟切段。
-  2. 遇网页受限或验证拦截时严禁绕过验证码，交由可见浏览器窗格由用户自行处理。
-  3. 对视频号或受限资源无缝切换至本地 `--file` 模式接续分析。
-- **多模态精读与溯源**：结合视频画面（PPT/图表/代码/字幕）、口播论点与公众号正文互证，标注绝对时间戳（如 `[V1 01:35]`）或配图编号（`[P1]`）。
-- **联网事实核查与 5 级评级**：对最关键的 2～4 个论断、数据或因果声称进行联网查证，区分客观核查与主观观点（`✅` / `⚠️` / `❓` / `❌` / `💬`）。
-- **固定 6 模块笔记 + 自动归档索引**：落盘到按主题分类的 Markdown 文件并自动重建 `INDEX.md`，同时仅清理 `.tmp/` 临时媒体，绝不误删用户本地原文件。
+<p>
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-## 目录结构
+</div>
 
-```text
-wechat-video-digest/
-├── SKILL.md                      # Skill 主指令（6 步标准执行流程、核查标准与输出契约）
-├── references/
-│   └── note-template.md          # 6 模块深度笔记规范与 YAML frontmatter 模板
-├── scripts/
-│   ├── fetch_wechat.py           # 公众号文章/视频抓取、本地媒体准备与长视频自动分段
-│   └── save_note.py              # Markdown 笔记落盘、INDEX.md 重建与临时目录安全清理
-├── LICENSE
-└── README.md
+---
+
+## Why This Exists
+
+Long WeChat Official Account videos and in-depth articles are hard to search, easy to forget, and often mix solid insight with unverified claims or sponsored hype. **wechat-video-digest** turns any `mp.weixin.qq.com` article, embedded Tencent Video (`v.qq.com`), or locally exported WeChat video into a verified, 6-module Obsidian note with timestamps, visual anchors, and an auto-maintained `INDEX.md`.
+
+![wechat-video-digest preview](./assets/preview.svg)
+
+---
+
+## Key Features & Workflow
+
+- **Multi-Format Ingestion (`scripts/fetch_wechat.py`)**: Handles articles with embedded video (`video_with_article`), standalone videos (`video`), pure graphic-text articles (`article`), and local AirDropped video/audio/image files (`--file`, combinable with `--input`).
+- **3-Tier Compliant Fallback**: Uses `fetch_wechat.py` first (`ffmpeg` auto-compresses long videos to 720p in ~6-minute clips); if WeChat rate-limits or shows verification/Channels restrictions, it **never bypasses captchas** and seamlessly switches to user-assisted browser view or local `--file` ingestion.
+- **Multimodal Cross-Verification**: Reads both video frames/slides/speech and full article text, anchoring claims with exact timestamps (`[V1 01:35]`) and image indices (`[P1]`).
+- **5-Level Web Fact-Checking**: Audits 2–4 key claims, metrics, or citations via web search using `✅ Verified`, `⚠️ Conditional`, `❓ Disputed`, `❌ Misleading`, and `💬 Author Opinion`, while flagging promotional bias.
+- **Obsidian Vault Automation (`scripts/save_note.py`)**: Writes structured notes into `~/Documents/WeChat-Knowledge/<Topic>/YYYY-MM-DD-<Title>.md`, deterministically rebuilds `INDEX.md` from YAML frontmatter, and safely cleans only `.tmp/<run_id>`.
+
+```mermaid
+flowchart LR
+    A["mp.weixin.qq.com / v.qq.com / --file"] --> B["1. fetch_wechat.py (3-Tier Fallback)"]
+    B --> C["2. Multimodal Read (Video + Text + Charts)"]
+    C --> D["3. Web Fact-Check (5-Level Ratings)"]
+    D --> E["4. Draft 6-Module Note (note-template.md)"]
+    E --> F["5. save_note.py -> Rebuild INDEX.md & Clean .tmp"]
 ```
 
-## 环境依赖
+---
 
-- **Python 3**（核心脚本主要使用标准库）
-- **ffmpeg**（可选，推荐安装，用于长视频压缩与自动分段）
-- **yt-dlp**（可选，用于部分视频流下载）
+## Example Output
 
-## 安装方式
+<details>
+<summary>View sample generated Obsidian note structure (synthesized example)</summary>
 
-将本仓库克隆或软链到你的 Agent Skills 目录中即可：
+```markdown
+---
+title: "Agent Memory Architectures in Practice"
+source_title: "<Original WeChat Article / Video Title>"
+author: "<Official Account Name>"
+source_url: "https://mp.weixin.qq.com/s/..."
+content_type: "图文+视频"
+domain: "AI与技术"
+tags:
+  - AgentMemory
+  - ContextEngineering
+  - RAG
+date_saved: "2026-11-28"
+fact_check: "⚠️ 基本成立但有前提"
+---
+
+# Agent Memory Architectures in Practice
+
+> **内容信息**：公众号/作者 `<Official Account Name>` · 形态 `图文+视频` · 来源 [原文链接](https://mp.weixin.qq.com/s/...) · 核查评级 **`⚠️ 基本成立但有前提`**
+
+## 1. 核心结论与结构化框架
+- One-sentence takeaway + structured thesis & key metrics...
+
+## 2. 通俗降维解释
+- Jargon-free analogy explaining episodic vs. semantic memory...
+
+## 3. 底层逻辑与原理深挖
+- Causal mechanisms, latency/token trade-offs, failure modes...
+
+## 4. 关键证据、画面要点与溯源
+- `[V1 04:12]` Slide comparison of KV-cache reuse vs. external vector store...
+- `[P2]` Benchmark table from article body cross-checked against oral claims...
+
+## 5. 事实核查与批判性审视
+| 论断 | 评级 | 核查依据 |
+|---|---|---|
+| Claim A (latency reduction figure) | ⚠️ 有前提条件 | Holds only under warm-cache single-tenant workloads |
+| Claim B (benchmark citation) | ✅ 有据可查/主流共识 | Confirmed in official paper / documentation |
+
+## 6. 可落地行动清单与避坑指南
+- Concrete steps to apply + boundary warnings...
+```
+
+</details>
+
+---
+
+## Prerequisites
+
+| Dependency | Required | Purpose |
+|---|---|---|
+| **Python 3** | Yes | Core scripts (`fetch_wechat.py`, `save_note.py`) use standard library modules |
+| **ffmpeg** | Recommended | Compresses long videos to 720p and splits into ~6 min chunks (`--chunk-seconds 360`) |
+| **yt-dlp** | Optional | Downloads certain embedded external video streams |
+
+---
+
+## Quick Start
+
+### 1. Install the Skill
 
 ```bash
 git clone https://github.com/gleasonzheng-jpg/wechat-video-digest.git
 
-# 例如安装到 Antigravity / Gemini 配置目录
+# Symlink for Antigravity / Gemini CLI
 ln -s "$(pwd)/wechat-video-digest" ~/.gemini/config/skills/wechat-video-digest
 
-# 或复制到 Claude Code / WorkBuddy 等支持 SKILL.md 规范的 skills 目录
+# Or copy to Claude Code / WorkBuddy
 cp -R wechat-video-digest ~/.claude/skills/wechat-video-digest
 ```
 
-## 使用示例
+### 2. Trigger via Your AI Agent
 
-安装后，直接向 Agent 发送公众号链接、本地导出的视频路径或混合输入即可触发：
+- `Summarize and archive this WeChat video article: https://mp.weixin.qq.com/s/...`
+- `Digest this locally exported WeChat video into my knowledge base: /path/to/video.mp4`
 
-- `帮我深度总结这篇公众号视频并归档：https://mp.weixin.qq.com/s/...`
-- `把这份从微信导出的视频整理成深度笔记：/path/to/video.mp4`
-
-也可以单独运行内置脚本调试：
+### 3. Run Scripts Directly
 
 ```bash
-# 抓取文章与媒体素材
+# Fetch article text, images, and embedded videos
 python3 scripts/fetch_wechat.py --input "https://mp.weixin.qq.com/s/..."
 
-# 处理本地视频/图片文件
+# Process local video/audio/image files (can combine with --input)
 python3 scripts/fetch_wechat.py --file "/path/to/video.mp4"
 
-# 将撰写好的笔记落盘并更新总索引
+# Save the 6-module note, rebuild INDEX.md, and clean temp folder
 python3 scripts/save_note.py \
   --topic "AI与技术" \
-  --title "笔记标题" \
-  --content-file "/path/to/note_draft.md" \
+  --title "Agent-Memory-Notes" \
+  --content-file "/path/to/.tmp/run_id/note_draft.md" \
   --cleanup "/path/to/.tmp/run_id"
 ```
 
-## 隐私与合规说明
+---
 
-- 可选 Cookie 文件默认位于 `~/.gemini/config/skills/wechat-video-digest/cookies.txt`（已加入 `.gitignore`，请勿提交到任何公开仓库）。
-- 遇到平台频控或验证码时不会尝试绕过，请直接在可见浏览器中完成验证或使用本地 `--file` 模式。
+## Repository Structure
+
+```text
+wechat-video-digest/
+├── SKILL.md                      # Main skill workflow (6 steps, compliance & output rules)
+├── assets/
+│   └── preview.svg               # Architecture preview graphic
+├── references/
+│   └── note-template.md          # 6-module Markdown note spec & YAML frontmatter schema
+├── scripts/
+│   ├── fetch_wechat.py           # Article/video extractor, local prep & ffmpeg chunking
+│   └── save_note.py              # Vault saver, INDEX.md rebuilder & safe temp cleanup
+├── LICENSE
+├── README.md
+└── README.zh-CN.md
+```
+
+---
+
+## Privacy & Compliance
+
+- Optional Netscape cookies reside locally at `~/.gemini/config/skills/wechat-video-digest/cookies.txt` (ignored by `.gitignore`).
+- **Never bypasses captchas or anti-bot checks**: if WeChat triggers verification (`环境异常`), it pauses for manual verification or switches to local `--file` input.
+- Only `.tmp/<run_id>` download caches are cleaned; user-supplied local files are never deleted.
+
+---
+
+## Related Agent Skills
+
+Explore the complete suite at [gleasonzheng-jpg](https://github.com/gleasonzheng-jpg):
+
+| Skill | Focus | Links |
+|---|---|---|
+| **prompt-enhancer** | Intent-preserving prompt optimizer & deterministic validator | [Repo](https://github.com/gleasonzheng-jpg/prompt-enhancer) · [中文](https://github.com/gleasonzheng-jpg/prompt-enhancer/blob/main/README.zh-CN.md) |
+| **wechat-video-digest** | WeChat articles & videos → fact-checked Obsidian notes | [Repo](https://github.com/gleasonzheng-jpg/wechat-video-digest) · [中文](./README.zh-CN.md) |
+| **xhs-science-digest** | Xiaohongshu science posts → verified Obsidian cards | [Repo](https://github.com/gleasonzheng-jpg/xhs-science-digest) · [中文](https://github.com/gleasonzheng-jpg/xhs-science-digest/blob/main/README.zh-CN.md) |
+| **chat-digest** | Cross-platform WeChat & QQ local daily chat digest | [Repo](https://github.com/gleasonzheng-jpg/chat-digest) · [中文](https://github.com/gleasonzheng-jpg/chat-digest/blob/main/README.zh-CN.md) |
+| **todo-sync** | Actionable todo extractor, outbox contract & guarded QQ bot | [Repo](https://github.com/gleasonzheng-jpg/todo-sync) · [中文](https://github.com/gleasonzheng-jpg/todo-sync/blob/main/README.zh-CN.md) |
 
 ## License
 
